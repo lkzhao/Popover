@@ -216,6 +216,18 @@ public class PopoverManager: NSObject {
         return popoverOrigin
     }
 
+    /// `point`, in `container`, moved to the nearest pixel of the screen it's on.
+    func pixelAligned(_ point: CGPoint, in container: UIView) -> CGPoint {
+        let traitScale = container.traitCollection.displayScale
+        let scale = container.window?.screen.scale ?? (traitScale > 0 ? traitScale : UIScreen.main.scale)
+        guard scale > 0 else { return point }
+        // Pixels are counted from the window, as the container itself may sit between them.
+        let space: UIView = container.window ?? container
+        let pointInSpace = space.convert(point, from: container)
+        let aligned = CGPoint(x: (pointInSpace.x * scale).rounded() / scale, y: (pointInSpace.y * scale).rounded() / scale)
+        return container.convert(aligned, from: space)
+    }
+
     // return: Entry Transform
     func layout(popover: PopoverView, config: PopoverConfig) -> CGAffineTransform {
         let container = config.container
@@ -233,8 +245,11 @@ public class PopoverManager: NSObject {
         popover.bounds = CGRect(x: 0, y: 0, width: size.width, height: size.height)
         popover.layoutSubviews()
         
-        let popoverOrigin = origin(
+        var popoverOrigin = origin(
             positioning: config.positioning, sourceRect: sourceRect, size: size, containerRect: containerRect)
+        if config.snapsToPixels {
+            popoverOrigin = pixelAligned(popoverOrigin, in: container)
+        }
         let transformOrigin = origin(
             positioning: config.transformPositioning ?? config.positioning, sourceRect: config.sourceRect, size: .zero,
             containerRect: containerRect)

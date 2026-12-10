@@ -10,6 +10,8 @@ public struct PopoverConfig {
     public static var defaultShadowOpacity: CGFloat = 0.3
     public static var defaultShadowRadius: CGFloat = 2
     public static var defaultShadowOffset: CGSize = CGSize(width: 0, height: 2)
+    /// Whether a new config puts its popover on whole pixels. Off by default.
+    public static var defaultSnapsToPixels: Bool = false
     public static var defaultContainer: UIView? = UIApplication.shared.windows.first(where: { $0.isKeyWindow })
 
     public enum PopoverAlignment {
@@ -60,6 +62,10 @@ public struct PopoverConfig {
     public var ignoreAnchorViewTransform: Bool = false
     public var ignoreSafeAreaInsets: Bool = false
     public var ignoreKeyboard: Bool = false
+    /// Puts the popover's origin on the nearest whole pixel. A popover placed by its anchor's center often lands
+    /// between pixels, and Core Animation cuts a rounded view there at whole pixels: a sliver off the right or bottom
+    /// of the circles and rounded corners inside it. Starts as `defaultSnapsToPixels`.
+    public var snapsToPixels: Bool = PopoverConfig.defaultSnapsToPixels
 
     public var anchor: PopoverAnchor = .frame(rect: CGRect(center: PopoverConfig.defaultContainer?.bounds.center ?? .zero, size: .zero))
     
